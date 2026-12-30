@@ -1,0 +1,64 @@
+.app-shell {
+  min-block-size: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell-container {
+  inline-size: 100%;
+  max-inline-size: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--space-5);
+}
+
+@media (min-width: 48rem) {
+  .shell-container {
+    padding-inline: var(--space-8);
+  }
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-4);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--text-on-accent);
+  background-color: var(--accent);
+  border-radius: var(--radius-sm);
+  transform: translateY(-200%);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.main-content {
+  flex: 1;
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.page-enter {
+  animation: pageEnter var(--duration-base) var(--ease-out) both;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.section-divider {
+  border: 0;
+  border-block-start: 1px solid var(--border-subtle);
+  margin-block: clamp(2.5rem, 5vw, 4rem);
+}

@@ -2,11 +2,37 @@
 <html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description"
-      content="Northline Studio - Single Page Application built with React, React Router, and React Context">
+    <meta
+      name="description"
+      content="Northline Studio — Single Page Application built with React, React Router, and React Context." />
     <title>Northline Studio | React SPA</title>
+    <script>
+      (() => {
+        const storageKey = "northline:theme:v1";
+        const getSystemTheme = () =>
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+
+        let theme = getSystemTheme();
+
+        try {
+          const raw = window.localStorage.getItem(storageKey);
+          if (raw !== null) {
+            const parsed = JSON.parse(raw);
+            if (parsed === "light" || parsed === "dark") {
+              theme = parsed;
+            }
+          }
+        } catch {
+          // Storage can be blocked or contain corrupted JSON; keep OS fallback.
+        }
+
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
