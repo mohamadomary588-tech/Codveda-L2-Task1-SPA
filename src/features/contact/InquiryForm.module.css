@@ -93,6 +93,10 @@
 .textarea:focus-visible {
   border-color: var(--accent);
 }
+.select option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
 
 .textarea {
   min-block-size: 8.5rem;

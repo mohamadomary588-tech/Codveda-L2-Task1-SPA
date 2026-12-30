@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useInquiry } from "../../hooks/useInquiry.js";
 import { useTheme } from "../../hooks/useTheme.js";
 import { Badge } from "../ui/Badge.jsx";
@@ -12,10 +12,14 @@ const NAV_ITEMS = [
 ];
 
 export default function Navbar() {
+  const { pathname } = useLocation();
   const { isDark, toggleTheme } = useTheme();
   const { selectedService } = useInquiry();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [openForPath, setOpenForPath] = useState(null);
+  const headerRef = useRef(null);
   const menuBtnRef = useRef(null);
+
+  const menuOpen = openForPath === pathname;
 
   useEffect(() => {
     if (!menuOpen) {
@@ -24,19 +28,45 @@ export default function Navbar() {
 
     function handleKeyDown(event) {
       if (event.key === "Escape") {
-        setMenuOpen(false);
+        setOpenForPath(null);
         menuBtnRef.current?.focus();
       }
     }
 
+    function handlePointerDown(event) {
+      if (headerRef.current && !headerRef.current.contains(event.target)) {
+        setOpenForPath(null);
+      }
+    }
+
+    const desktopQuery =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(min-width: 48rem)")
+        : null;
+
+    function handleBreakpointChange(event) {
+      if (event.matches) {
+        setOpenForPath(null);
+      }
+    }
+
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    desktopQuery?.addEventListener("change", handleBreakpointChange);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      desktopQuery?.removeEventListener("change", handleBreakpointChange);
+    };
   }, [menuOpen]);
 
-  const closeMenu = () => setMenuOpen(false);
+  const closeMenu = () => setOpenForPath(null);
+  const toggleMenu = () =>
+    setOpenForPath((prev) => (prev === pathname ? null : pathname));
 
   return (
-    <header className={styles.header}>
+    <header ref={headerRef} className={styles.header}>
       <div className={`shell-container ${styles.inner}`}>
         <Link to="/" className={styles.brand} onClick={closeMenu}>
           <svg
@@ -100,26 +130,12 @@ export default function Navbar() {
             className={styles.iconBtn}
             onClick={toggleTheme}
             aria-pressed={isDark}
-            aria-label={
-              isDark ? "Switch to light theme" : "Switch to dark theme"
-            }
+            aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
             title={isDark ? "Switch to light theme" : "Switch to dark theme"}
           >
             {isDark ? (
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="4"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                />
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.75" />
                 <path
                   d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
                   stroke="currentColor"
@@ -128,13 +144,7 @@ export default function Navbar() {
                 />
               </svg>
             ) : (
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path
                   d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"
                   stroke="currentColor"
@@ -151,40 +161,16 @@ export default function Navbar() {
             className={styles.menuBtn}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-panel"
-            aria-label={
-              menuOpen ? "Close navigation menu" : "Open navigation menu"
-            }
-            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            onClick={toggleMenu}
           >
             {menuOpen ? (
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M6 6l12 12M18 6L6 18"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="square"
-                />
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square" />
               </svg>
             ) : (
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M4 7h16M4 12h16M4 17h16"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="square"
-                />
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square" />
               </svg>
             )}
           </button>
