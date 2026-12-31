@@ -2,7 +2,7 @@ import { Suspense, useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import ErrorBoundary from "./ErrorBoundary.jsx";
 import Footer from "./Footer.jsx";
-import Navbar from "./NavBar.jsx";
+import Navbar from "./Navbar.jsx";
 import RouteFallback from "./RouteFallback.jsx";
 import ScrollToTop from "./ScrollToTop.jsx";
 
