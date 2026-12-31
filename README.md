@@ -39,4 +39,4 @@ npm run lint        # Run ESLint across app and test files
 npm run build       # Create production bundle in dist/
 npm run preview     # Preview built dist/ output locally
 
-## WISH HAPPY EXPERIENCE WITH MY SPA PROJECT THO ;)
+## WISH U HAPPY EXPERIENCE WITH MY SPA PROJECT THO ;)
